@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.gitignore
+screenshots
+scripts
+backend
+*.md
+AGENTS.md
+tsconfig.tsbuildinfo
+.env
+.env.local
+.env.*.local
