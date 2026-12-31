@@ -21,6 +21,7 @@ logger = logging.getLogger("medigrowth")
 
 def create_app() -> FastAPI:
     app = FastAPI(title=settings.app_name, version="0.1.0")
+    app.state.settings = settings
 
     app.add_middleware(
         SessionMiddleware,
@@ -48,7 +49,7 @@ def create_app() -> FastAPI:
         response = await call_next(request)
         if request.url.path.startswith("/api/") and CSRF_COOKIE not in request.cookies:
             already_set = any(
-                "csrf_token=" in v for v in response.headers.get_list("set-cookie")
+                "csrf_token=" in v for v in response.headers.getlist("set-cookie")
             )
             if not already_set:
                 ensure_csrf_cookie(request, response)

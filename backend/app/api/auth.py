@@ -73,10 +73,12 @@ def register(payload: RegisterIn, request: Request, response: Response, db: DbSe
     org = Organisation(name=payload.organisation_name or f"{payload.name}'s Organisation")
     db.add_all([user, org])
     db.flush()
+    # The membership row must pass its own RLS WITH CHECK, so the new
+    # user/org context has to be set before the insert (context is reset
+    # once per request in get_db, not between queries).
+    set_rls_context(db, user_id=str(user.id), org_id=str(org.id))
     db.add(Membership(organisation_id=org.id, user_id=user.id, role="owner"))
     db.flush()
-    # Registration context for audit before the session exists.
-    set_rls_context(db, user_id=str(user.id), org_id=str(org.id))
     write_audit(
         db,
         action="auth.register",
@@ -99,6 +101,9 @@ def login(payload: LoginIn, request: Request, response: Response, db: DbSession)
     if user is None or not user.is_active or not verify_password(user.password_hash, payload.password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
+    # No session exists yet, so get_current_user never ran: scope the
+    # membership lookup to this user before resolving the primary org.
+    set_rls_context(db, user_id=str(user.id), org_id=None)
     orgs = _org_summaries(db, user)
     primary = orgs[0][0] if orgs else None
     if primary:

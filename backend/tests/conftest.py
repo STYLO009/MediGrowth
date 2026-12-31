@@ -65,6 +65,13 @@ def test_database():
         conn.execute(text(f'CREATE DATABASE "{TEST_DB}"'))
     admin.dispose()
 
+    # PG15+: only the DB owner may CREATE in the public schema.
+    test_admin_url = ADMIN_URL.rsplit("/", 1)[0] + f"/{TEST_DB}"
+    test_admin = create_engine(test_admin_url, isolation_level="AUTOCOMMIT")
+    with test_admin.connect() as conn:
+        conn.execute(text("GRANT ALL ON SCHEMA public TO mg_owner WITH GRANT OPTION"))
+    test_admin.dispose()
+
     from alembic import command
     from alembic.config import Config
 

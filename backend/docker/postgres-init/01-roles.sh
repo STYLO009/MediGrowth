@@ -23,4 +23,10 @@ ALTER ROLE mg_owner BYPASSRLS;
 ALTER ROLE mg_app NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
 SQL
 
+# PostgreSQL 15+ revokes CREATE on the public schema from everyone except
+# the database owner. The migration role owns the tables, so it needs
+# CREATE (plus grant option so it can GRANT USAGE to mg_app).
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
+  "GRANT ALL ON SCHEMA public TO mg_owner WITH GRANT OPTION;"
+
 echo "database roles ready: mg_owner (migrations), mg_app (application)"

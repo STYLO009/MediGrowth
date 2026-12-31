@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 Role = Literal["owner", "editor", "reviewer", "viewer"]
 
@@ -95,3 +95,46 @@ class AuditLogOut(ORMModel):
     detail: dict[str, Any] | None
     user_id: uuid.UUID | None
     created_at: datetime
+
+
+# ----- business profile ---------------------------------------------- #
+
+BusinessType = Literal[
+    "hospital", "clinic", "doctor", "diagnostic", "pharmacy", "startup", "agency"
+]
+
+
+class BusinessProfileIn(BaseModel):
+    """Onboarding payload: one profile row per organisation (upsert)."""
+
+    business_type: BusinessType
+    brand_name: str = Field(min_length=1, max_length=255)
+    city: str | None = Field(default=None, max_length=120)
+    languages: list[str] = Field(default_factory=list, max_length=12)
+    description: str | None = Field(default=None, max_length=4000)
+    services: list[str] = Field(default_factory=list, max_length=40)
+    target_audience: str | None = Field(default=None, max_length=2000)
+    website: str | None = Field(default=None, max_length=512, pattern=r"^https?://\S+$")
+
+    @field_validator("brand_name", mode="after")
+    @classmethod
+    def _strip_brand_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("brand_name cannot be blank")
+        return value
+
+
+class BusinessProfileOut(ORMModel):
+    id: uuid.UUID
+    organisation_id: uuid.UUID
+    business_type: str
+    brand_name: str
+    city: str | None
+    languages: list[Any] | None
+    description: str | None
+    services: list[Any] | None
+    target_audience: str | None
+    website: str | None
+    created_at: datetime
+    updated_at: datetime

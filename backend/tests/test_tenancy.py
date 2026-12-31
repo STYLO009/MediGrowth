@@ -16,8 +16,11 @@ def _set_context(db, org_id: str | None = None, user_id: str | None = None) -> N
 
 
 def _register_two_organisations(api, api2):
-    r1 = api.register("org1@example.com", org_name="Org One")
-    r2 = api2.register("org2@example.com", org_name="Org Two")
+    # The test database persists across the session: make emails unique
+    # per call so a later test never trips the 409 duplicate guard.
+    tag = uuid.uuid4().hex[:8]
+    r1 = api.register(f"org1-{tag}@example.com", org_name="Org One")
+    r2 = api2.register(f"org2-{tag}@example.com", org_name="Org Two")
     assert r1.status_code == 201 and r2.status_code == 201
     return r1.json()["active_organisation_id"], r2.json()["active_organisation_id"]
 
@@ -76,6 +79,13 @@ def test_rls_hides_rows_from_other_organisation(db):
     org_a = str(uuid.uuid4())
     org_b = str(uuid.uuid4())
     row_id = str(uuid.uuid4())
+
+    # Real parent rows: marketing_goals.organisation_id has a foreign key.
+    db.execute(
+        text("INSERT INTO organisations (id, name) VALUES (:a, 'Org A'), (:b, 'Org B')"),
+        {"a": org_a, "b": org_b},
+    )
+    db.commit()
 
     _set_context(db, org_id=org_a)
     db.execute(

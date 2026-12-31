@@ -21,10 +21,11 @@ def test_register_creates_user_org_and_session(api):
     cookies = r.headers.get_list("set-cookie")
     session_cookie = next(c for c in cookies if c.startswith("mg_session="))
     csrf_cookie = next(c for c in cookies if c.startswith("csrf_token="))
-    assert "HttpOnly" in session_cookie
-    assert "SameSite=lax" in session_cookie
+    # Starlette serialises cookie attributes lower-case.
+    assert "httponly" in session_cookie.lower()
+    assert "samesite=lax" in session_cookie.lower()
     # The CSRF cookie must be readable by JavaScript.
-    assert "HttpOnly" not in csrf_cookie
+    assert "httponly" not in csrf_cookie.lower()
 
     me = api.get("/api/auth/me")
     assert me.status_code == 200

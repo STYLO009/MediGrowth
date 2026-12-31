@@ -18,7 +18,9 @@ DEMO_PASSWORD = "DemoPass123!"
 
 DEMO_ORGS = [
     {
-        "user_email": "owner@sunrise.test",
+        # .test is a reserved TLD that pydantic's EmailStr rejects, so the
+        # demo logins live under example.com (also clearly non-real).
+        "user_email": "owner@sunrise.example.com",
         "user_name": "Asha Verma",
         "org_name": "Sunrise Multi-Speciality Clinic",
         "profile": {
@@ -41,7 +43,7 @@ DEMO_ORGS = [
         },
     },
     {
-        "user_email": "owner@medfirst.test",
+        "user_email": "owner@medfirst.example.com",
         "user_name": "Rahul Sen",
         "org_name": "MedFirst Diagnostics",
         "profile": {

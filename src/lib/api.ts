@@ -107,3 +107,53 @@ export const auth = {
     apiFetch<Me>("/api/auth/register", { method: "POST", body: input }),
   logout: () => apiFetch<void>("/api/auth/logout", { method: "POST", body: {} }),
 };
+
+export type BusinessType =
+  | "hospital"
+  | "clinic"
+  | "doctor"
+  | "diagnostic"
+  | "pharmacy"
+  | "startup"
+  | "agency";
+
+export interface BusinessProfile {
+  id: string;
+  organisation_id: string;
+  business_type: BusinessType;
+  brand_name: string;
+  city: string | null;
+  languages: string[] | null;
+  description: string | null;
+  services: string[] | null;
+  target_audience: string | null;
+  website: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BusinessProfileInput {
+  business_type: BusinessType;
+  brand_name: string;
+  city?: string | null;
+  languages?: string[];
+  description?: string | null;
+  services?: string[];
+  target_audience?: string | null;
+  website?: string | null;
+}
+
+export const profile = {
+  /** null = onboarding not completed yet. */
+  get: () => apiFetch<BusinessProfile | null>("/api/business-profile"),
+  save: (input: BusinessProfileInput) =>
+    apiFetch<BusinessProfile>("/api/business-profile", { method: "PUT", body: input }),
+};
+
+export const organisations = {
+  activate: (id: string) =>
+    apiFetch<{ active_organisation_id: string }>(`/api/organisations/${id}/activate`, {
+      method: "POST",
+      body: {},
+    }),
+};

@@ -30,7 +30,8 @@ export function RegisterForm() {
         password,
         organisation_name: orgName.trim() || undefined,
       });
-      router.push("/app/dashboard");
+      // Fresh accounts have no business profile yet — start onboarding.
+      router.push("/app/onboarding");
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
